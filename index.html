@@ -404,7 +404,7 @@
       </div>
     </div>
 
-    <!-- Casio fx-991ES PLUS Exact Authentic UI -->
+    <!-- Casio fx-991ES PLUS 2nd Edition Exact UI -->
     <div class="es991-body" id="calc-view-casio" style="display:none;">
       <div class="es991-top-bezel">
         <div class="es991-brand-col">
@@ -416,11 +416,11 @@
           <div class="es991-solar" title="Two Way Power Solar Cell">
             <span></span><span></span><span></span><span></span>
           </div>
-          <div class="es991-power">TWO WAY POWER</div>
+          <div class="es991-power">2nd edition</div>
         </div>
       </div>
 
-      <!-- Classic Two-Line Natural LCD -->
+      <!-- Classic Teal-Green Natural LCD -->
       <div class="es991-lcd">
         <div class="es991-lcd-bar">
           <span id="casio-shift-ind" class="casio-ind">S</span>
@@ -432,91 +432,91 @@
         <input type="text" id="casio-res" class="es991-res" readonly value="0" />
       </div>
 
-      <!-- Top Control Cluster: SHIFT, ALPHA, REPLAY D-Pad, MODE, ON -->
+      <!-- Top Control Cluster: SHIFT, ALPHA, 4-Petal D-Pad, MODE, ON -->
       <div class="es991-replay-row">
         <div class="es991-round-col">
-          <button class="es991-round shift" id="btn-casio-shift">SHIFT</button>
-          <span class="es991-sub-lbl">SHIFT</span>
+          <span class="es991-sub-lbl gold">SHIFT</span>
+          <button class="es991-round" id="btn-casio-shift" title="SHIFT"></button>
         </div>
         <div class="es991-round-col">
-          <button class="es991-round alpha" data-casio-angle="toggle">DRG</button>
-          <span class="es991-sub-lbl">D/R</span>
+          <span class="es991-sub-lbl pink">ALPHA</span>
+          <button class="es991-round" data-casio-fn="ans" title="ALPHA / Ans"></button>
         </div>
 
         <div class="es991-replay-pad">
           <button class="es991-dpad up" data-casio-fn="histUp" title="Previous">▲</button>
           <button class="es991-dpad left" data-casio-fn="del" title="Backspace">◄</button>
-          <span class="es991-replay-lbl">REPLAY</span>
+          <span class="es991-dpad-center"></span>
           <button class="es991-dpad right" data-casio-fn="sd" title="S⇔D">►</button>
           <button class="es991-dpad down" data-casio-fn="histDown" title="Next">▼</button>
         </div>
 
         <div class="es991-round-col">
-          <button class="es991-round mode" data-casio-fn="sd">S⇔D</button>
-          <span class="es991-sub-lbl">MODE</span>
+          <span class="es991-sub-lbl">MODE SETUP</span>
+          <button class="es991-round" data-casio-angle="toggle" title="Toggle Deg/Rad"></button>
         </div>
         <div class="es991-round-col">
-          <button class="es991-round on" data-casio-fn="ac">ON</button>
-          <span class="es991-sub-lbl">CLR</span>
+          <span class="es991-sub-lbl">ON</span>
+          <button class="es991-round" data-casio-fn="ac" title="ON / Clear"></button>
         </div>
       </div>
 
-      <!-- fx-991ES PLUS 6-Column Scientific Keys -->
+      <!-- Row 1 flanking D-pad: CALC, ∫, [gap], x⁻¹, log_□ -->
       <div class="es991-sci-grid">
-        <div class="es991-key-wrap"><span class="es991-gold">SOLVE</span><button class="es991-sci" data-casio-fn="ans">Ans</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">SOLVE</span><button class="es991-sci" data-casio-fn="eq">CALC</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">d/dx</span><button class="es991-sci" data-casio-tok="mod">mod</button></div>
+        <div class="es991-key-wrap"></div>
+        <div class="es991-key-wrap"></div>
         <div class="es991-key-wrap"><span class="es991-gold">x!</span><button class="es991-sci" data-casio-fn="inv" data-casio-shift="fact">x⁻¹</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">nPr</span><button class="es991-sci" data-casio-fn="ncr" data-casio-shift="npr">nCr</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">log₂</span><button class="es991-sci" data-casio-tok="logbase(" data-casio-shift="log2">log<sub>□</sub>□</button></div>
+
+        <div class="es991-key-wrap"><span class="es991-gold">a b/c</span><button class="es991-sci" data-casio-fn="sd">□/□</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">³√</span><button class="es991-sci" data-casio-fn="sqrt" data-casio-shift="cbrt">√□</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">x³</span><button class="es991-sci" data-casio-fn="sq" data-casio-shift="cb">x²</button></div>
-
         <div class="es991-key-wrap"><span class="es991-gold">ʸ√x</span><button class="es991-sci" data-casio-tok="^" data-casio-shift-tok="yroot(">x<sup>□</sup></button></div>
         <div class="es991-key-wrap"><span class="es991-gold">10ˣ</span><button class="es991-sci" data-casio-fn="log" data-casio-shift="exp10">log</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">eˣ</span><button class="es991-sci" data-casio-fn="ln" data-casio-shift="expE">ln</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">|x|</span><button class="es991-sci" data-casio-fn="neg" data-casio-shift="abs">(-)</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">mod</span><button class="es991-sci" data-casio-tok="mod">mod</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">sinh</span><button class="es991-sci" data-casio-fn="sinh" data-casio-shift="asinh">hyp</button></div>
 
+        <div class="es991-key-wrap"><span class="es991-gold">|x|</span><button class="es991-sci" data-casio-fn="neg" data-casio-shift="abs">(-)</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">cosh</span><button class="es991-sci" data-casio-fn="cosh" data-casio-shift="acosh">° ' "</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">sinh</span><button class="es991-sci" data-casio-fn="sinh" data-casio-shift="asinh">hyp</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">sin⁻¹</span><button class="es991-sci" data-casio-fn="sin" data-casio-shift="asin">sin</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">cos⁻¹</span><button class="es991-sci" data-casio-fn="cos" data-casio-shift="acos">cos</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">tan⁻¹</span><button class="es991-sci" data-casio-fn="tan" data-casio-shift="atan">tan</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">STO</span><button class="es991-sci" data-casio-fn="mr">RCL</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">←</span><button class="es991-sci" data-casio-tok="(">(</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">→</span><button class="es991-sci" data-casio-tok=")">)</button></div>
 
+        <div class="es991-key-wrap"><span class="es991-gold">STO</span><button class="es991-sci" data-casio-fn="mr">RCL</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">tanh</span><button class="es991-sci" data-casio-fn="tanh" data-casio-shift="atanh">ENG</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">%</span><button class="es991-sci" data-casio-tok="(">(</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">,</span><button class="es991-sci" data-casio-tok=")">)</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">a⇔d</span><button class="es991-sci" data-casio-fn="sd">S⇔D</button></div>
         <div class="es991-key-wrap"><span class="es991-gold">MC</span><button class="es991-sci" data-casio-fn="mplus" data-casio-shift="mc">M+</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">cosh</span><button class="es991-sci" data-casio-fn="cosh" data-casio-shift="acosh">cosh</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">tanh</span><button class="es991-sci" data-casio-fn="tanh" data-casio-shift="atanh">tanh</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">a b/c</span><button class="es991-sci" data-casio-fn="sd">S⇔D</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">e</span><button class="es991-sci" data-casio-tok="e">e</button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">π</span><button class="es991-sci" data-casio-tok="π">π</button></div>
       </div>
 
-      <!-- fx-991ES PLUS 5-Column Main Keypad -->
+      <!-- fx-991ES PLUS 2nd Edition 5-Column Lower Keypad -->
       <div class="es991-num-grid">
-        <button class="es991-num" data-casio-tok="7">7</button>
-        <button class="es991-num" data-casio-tok="8">8</button>
-        <button class="es991-num" data-casio-tok="9">9</button>
-        <button class="es991-del" data-casio-fn="del">DEL</button>
-        <button class="es991-ac" data-casio-fn="ac">AC</button>
+        <div class="es991-key-wrap"><span class="es991-gold">CONST</span><button class="es991-num" data-casio-tok="7">7</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">CONV</span><button class="es991-num" data-casio-tok="8">8</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">CLR</span><button class="es991-num" data-casio-tok="9">9</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">INS</span><button class="es991-del" data-casio-fn="del">DEL</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">OFF</span><button class="es991-ac" data-casio-fn="ac">AC</button></div>
 
-        <button class="es991-num" data-casio-tok="4">4</button>
-        <button class="es991-num" data-casio-tok="5">5</button>
-        <button class="es991-num" data-casio-tok="6">6</button>
-        <button class="es991-num" data-casio-tok="*">×</button>
-        <button class="es991-num" data-casio-tok="/">÷</button>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="4">4</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="5">5</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="6">6</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">nPr</span><button class="es991-num" data-casio-tok="*" data-casio-shift="npr">×</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">nCr</span><button class="es991-num" data-casio-tok="/" data-casio-shift="ncr">÷</button></div>
 
-        <button class="es991-num" data-casio-tok="1">1</button>
-        <button class="es991-num" data-casio-tok="2">2</button>
-        <button class="es991-num" data-casio-tok="3">3</button>
-        <button class="es991-num" data-casio-tok="+">+</button>
-        <button class="es991-num" data-casio-tok="-">−</button>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="1">1</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="2">2</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num" data-casio-tok="3">3</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">Pol</span><button class="es991-num" data-casio-tok="+">+</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">Rec</span><button class="es991-num" data-casio-tok="-">−</button></div>
 
-        <button class="es991-num" data-casio-tok="0">0</button>
-        <button class="es991-num" data-casio-tok=".">.</button>
-        <div class="es991-key-wrap"><span class="es991-gold">π</span><button class="es991-num" data-casio-tok="*10^" data-casio-shift-tok="π">×10<sup>x</sup></button></div>
-        <div class="es991-key-wrap"><span class="es991-gold">%</span><button class="es991-num" data-casio-fn="ans" data-casio-shift="pct">Ans</button></div>
-        <button class="es991-num eq" data-casio-fn="eq">=</button>
+        <div class="es991-key-wrap"><span class="es991-gold">Rnd</span><button class="es991-num" data-casio-tok="0">0</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">Ran#</span><button class="es991-num" data-casio-tok=".">.</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">π <em class="pink">e</em></span><button class="es991-num" data-casio-tok="*10^" data-casio-shift-tok="π">×10<sup>x</sup></button></div>
+        <div class="es991-key-wrap"><span class="es991-gold">DRG►</span><button class="es991-num" data-casio-fn="ans" data-casio-angle="toggle">Ans</button></div>
+        <div class="es991-key-wrap"><span class="es991-gold"></span><button class="es991-num eq" data-casio-fn="eq">=</button></div>
       </div>
     </div>
   </section>

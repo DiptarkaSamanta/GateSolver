@@ -349,6 +349,7 @@
           const sfn = btn.dataset.casioShift;
           if (sfn === "mc") handleAction("mc");
           else if (sfn === "npr") appendToken(" P ");
+          else if (sfn === "ncr") appendToken(" C ");
           else applyUnary(sfn);
           return;
         }
