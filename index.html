@@ -204,12 +204,43 @@
     </div>
 
     <div class="ambience-section">
-      <div class="ambience-label">Focus Timer (Pomodoro)</div>
+      <div class="ambience-label">Focus Timer &amp; Clock Settings</div>
       <div class="pomo-controls">
         <button class="mini-toggle" data-pomo="25">25m Focus</button>
         <button class="mini-toggle" data-pomo="50">50m Deep</button>
+        <button class="mini-toggle" data-pomo="180">180m GATE</button>
         <button class="mini-toggle" data-pomo="5">5m Break</button>
+      </div>
+      <div class="timer-adjust-row">
+        <button class="mini-toggle" data-pomo-delta="-300">-5m</button>
+        <button class="mini-toggle" data-pomo-delta="-60">-1m</button>
+        <button class="mini-toggle" data-pomo-delta="60">+1m</button>
+        <button class="mini-toggle" data-pomo-delta="300">+5m</button>
         <button class="mini-toggle" id="btn-pomo-reset">Reset</button>
+      </div>
+      <div class="timer-custom-row">
+        <input type="number" id="pomo-custom-mins" class="ai-input" min="1" max="300" value="25" placeholder="Mins" />
+        <button class="mini-toggle" id="btn-pomo-set-custom">Set Mins</button>
+        <button class="mini-toggle" id="btn-pomo-toggle-panel">▶ / ⏸</button>
+      </div>
+
+      <div class="ambience-label" style="margin-top:6px;">Per-Question Target (Seconds / Mins)</div>
+      <div class="timer-custom-row">
+        <input type="number" id="per-q-target-mins" class="ai-input" min="0" max="60" step="0.5" value="2" />
+        <span style="font-size:0.76rem;color:var(--text-muted);white-space:nowrap;">min/Q (0 = off)</span>
+        <button class="mini-toggle" id="btn-reset-q-times" title="Clear all per-question times">Clear Q Times</button>
+      </div>
+
+      <div class="ambience-label" style="margin-top:6px;">Alarm Tone</div>
+      <div class="timer-custom-row">
+        <select id="alarm-tone-select" class="ai-select">
+          <option value="bell">🔔 Gentle Bell</option>
+          <option value="chime">✨ Soft Chime</option>
+          <option value="digital">⏰ Study Beep</option>
+          <option value="mute">🔇 Visual Only</option>
+        </select>
+        <button class="mini-toggle" id="btn-test-alarm">Test</button>
+        <button class="mini-toggle" id="btn-stop-alarm" style="display:none;">Stop</button>
       </div>
     </div>
   </section>

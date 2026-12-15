@@ -37,9 +37,13 @@
     filterBookmarks: false,
     searchQuery: "",
     quoteIndex: 0,
+    pomoBaseSeconds: 25 * 60,
     pomoSeconds: 25 * 60,
     pomoRunning: false,
     pomoInterval: null,
+    qTimes: {},        // key: `${paperId}:${qno}` -> seconds
+    qTargetMins: 2,
+    alarmTone: "bell",
   };
 
   // --- Persistence ---
@@ -73,6 +77,13 @@
       if (saved.geminiKey) state.geminiKey = saved.geminiKey;
       if (saved.ollamaUrl) state.ollamaUrl = saved.ollamaUrl;
       if (saved.ollamaModel) state.ollamaModel = saved.ollamaModel;
+      if (saved.pomoBaseSeconds) {
+        state.pomoBaseSeconds = saved.pomoBaseSeconds;
+        state.pomoSeconds = saved.pomoBaseSeconds;
+      }
+      if (saved.qTimes) state.qTimes = saved.qTimes;
+      if (typeof saved.qTargetMins === "number") state.qTargetMins = saved.qTargetMins;
+      if (saved.alarmTone) state.alarmTone = saved.alarmTone;
       if (typeof saved.masterShowAnswers === "boolean") {
         state.masterShowAnswers = saved.masterShowAnswers;
       }
@@ -100,6 +111,10 @@
           geminiKey: state.geminiKey,
           ollamaUrl: state.ollamaUrl,
           ollamaModel: state.ollamaModel,
+          pomoBaseSeconds: state.pomoBaseSeconds,
+          qTimes: state.qTimes,
+          qTargetMins: state.qTargetMins,
+          alarmTone: state.alarmTone,
           masterShowAnswers: state.masterShowAnswers,
         })
       );
@@ -467,6 +482,8 @@
     card.id = `q-card-${q.no}`;
 
     // Header
+    const qElapsed = state.qTimes[key] || 0;
+    const isOverTarget = state.qTargetMins > 0 && qElapsed >= state.qTargetMins * 60;
     const header = document.createElement("div");
     header.className = "q-card-header";
     header.innerHTML = `
@@ -478,11 +495,21 @@
         <span class="badge">${q.topic}</span>
       </div>
       <div class="q-card-actions">
+        <button class="q-timer-badge ${isOverTarget ? "over-target" : ""}" data-q-timer="${key}" title="Time on this question (Click to reset)">
+          ⏱ ${formatDuration(qElapsed)}
+        </button>
         <button class="bookmark-btn ${isBookmarked ? "saved" : ""}" title="Bookmark question">
           ${isBookmarked ? "★ Saved" : "☆ Save"}
         </button>
       </div>
     `;
+    header.querySelector("[data-q-timer]").addEventListener("click", () => {
+      state.qTimes[key] = 0;
+      saveState();
+      const b = header.querySelector("[data-q-timer]");
+      b.textContent = "⏱ 00:00";
+      b.classList.remove("over-target");
+    });
     header.querySelector(".bookmark-btn").addEventListener("click", () => {
       state.bookmarks[key] = !state.bookmarks[key];
       saveState();
@@ -853,19 +880,105 @@
     $("btn-ambience").classList.add("active");
   }
 
-  // --- Pomodoro Timer ---
+  // --- Pomodoro, Per-Question Clock & Alarm Tones ---
+  function formatDuration(totalSec) {
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60).toString().padStart(2, "0");
+    const s = (totalSec % 60).toString().padStart(2, "0");
+    return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+  }
+
+  let alarmRepeatTimer = null;
+
+  function stopAlarm() {
+    if (alarmRepeatTimer) {
+      clearInterval(alarmRepeatTimer);
+      alarmRepeatTimer = null;
+    }
+    const stopBtn = $("btn-stop-alarm");
+    if (stopBtn) stopBtn.style.display = "none";
+  }
+
+  function playSingleAlarmTone(tone) {
+    if (!tone || tone === "mute") return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+    if (tone === "bell") {
+      [528, 1056].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(i === 0 ? 0.28 : 0.1, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.45);
+      });
+    } else if (tone === "chime") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        const t = now + idx * 0.14;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.2, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.7);
+      });
+    } else if (tone === "digital") {
+      [0, 0.22, 0.44].forEach((offset) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "square";
+        const t = now + offset;
+        osc.frequency.setValueAtTime(880, t);
+        g.gain.setValueAtTime(0.12, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      });
+    }
+  }
+
+  function triggerAlarm() {
+    stopAlarm();
+    if (state.alarmTone === "mute") return;
+    playSingleAlarmTone(state.alarmTone);
+    const stopBtn = $("btn-stop-alarm");
+    if (stopBtn) stopBtn.style.display = "inline-block";
+    let count = 0;
+    alarmRepeatTimer = setInterval(() => {
+      count++;
+      if (count >= 4) {
+        stopAlarm();
+        return;
+      }
+      playSingleAlarmTone(state.alarmTone);
+    }, 2000);
+  }
+
   function updatePomoDisplay() {
-    const m = Math.floor(state.pomoSeconds / 60).toString().padStart(2, "0");
-    const s = (state.pomoSeconds % 60).toString().padStart(2, "0");
-    $("pomodoro-display").textContent = `${m}:${s}`;
+    $("pomodoro-display").textContent = formatDuration(state.pomoSeconds);
   }
 
   function togglePomodoro() {
+    stopAlarm();
     if (state.pomoRunning) {
       clearInterval(state.pomoInterval);
       state.pomoRunning = false;
       $("btn-pomodoro").classList.remove("active");
     } else {
+      if (state.pomoSeconds <= 0) state.pomoSeconds = state.pomoBaseSeconds;
       state.pomoRunning = true;
       $("btn-pomodoro").classList.add("active");
       state.pomoInterval = setInterval(() => {
@@ -876,10 +989,36 @@
           clearInterval(state.pomoInterval);
           state.pomoRunning = false;
           $("btn-pomodoro").classList.remove("active");
+          triggerAlarm();
           showToast("Focus session complete! Take a short stretch.");
         }
       }, 1000);
     }
+  }
+
+  function startPerQuestionClock() {
+    let ticks = 0;
+    setInterval(() => {
+      if (document.hidden || state.viewMode !== "single") return;
+      const paper = getCurrentPaper();
+      if (!paper) return;
+      const key = qKey(paper.id, state.currentQNo);
+      const next = (state.qTimes[key] || 0) + 1;
+      state.qTimes[key] = next;
+      const badge = document.querySelector(`[data-q-timer="${key}"]`);
+      if (badge) {
+        badge.textContent = `⏱ ${formatDuration(next)}`;
+        if (state.qTargetMins > 0 && next >= state.qTargetMins * 60) {
+          if (!badge.classList.contains("over-target")) {
+            badge.classList.add("over-target");
+            playSingleAlarmTone(state.alarmTone === "mute" ? "mute" : "chime");
+            showToast(`Q.${state.currentQNo} reached target time (${state.qTargetMins}m)`);
+          }
+        }
+      }
+      ticks++;
+      if (ticks % 5 === 0) saveState();
+    }, 1000);
   }
 
   // --- Event Wiring ---
@@ -1088,24 +1227,81 @@
       });
     });
 
-    // Pomodoro
+    // Pomodoro & Per-Question Clock & Alarm
     $("btn-pomodoro").addEventListener("click", togglePomodoro);
+    $("btn-pomo-toggle-panel").addEventListener("click", togglePomodoro);
+
     document.querySelectorAll("[data-pomo]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        stopAlarm();
         clearInterval(state.pomoInterval);
         state.pomoRunning = false;
         $("btn-pomodoro").classList.remove("active");
-        state.pomoSeconds = parseInt(btn.dataset.pomo, 10) * 60;
+        const secs = parseInt(btn.dataset.pomo, 10) * 60;
+        state.pomoBaseSeconds = secs;
+        state.pomoSeconds = secs;
+        $("pomo-custom-mins").value = btn.dataset.pomo;
+        saveState();
         updatePomoDisplay();
       });
     });
-    $("btn-pomo-reset").addEventListener("click", () => {
+
+    document.querySelectorAll("[data-pomo-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const delta = parseInt(btn.dataset.pomoDelta, 10);
+        state.pomoSeconds = Math.max(0, state.pomoSeconds + delta);
+        updatePomoDisplay();
+      });
+    });
+
+    $("pomo-custom-mins").value = Math.max(1, Math.round(state.pomoBaseSeconds / 60));
+    $("btn-pomo-set-custom").addEventListener("click", () => {
+      const mins = Math.max(1, Math.min(300, parseFloat($("pomo-custom-mins").value) || 25));
+      stopAlarm();
       clearInterval(state.pomoInterval);
       state.pomoRunning = false;
       $("btn-pomodoro").classList.remove("active");
-      state.pomoSeconds = 25 * 60;
+      state.pomoBaseSeconds = Math.round(mins * 60);
+      state.pomoSeconds = state.pomoBaseSeconds;
+      saveState();
+      updatePomoDisplay();
+      showToast(`Focus timer set to ${mins} min`);
+    });
+
+    $("btn-pomo-reset").addEventListener("click", () => {
+      stopAlarm();
+      clearInterval(state.pomoInterval);
+      state.pomoRunning = false;
+      $("btn-pomodoro").classList.remove("active");
+      state.pomoSeconds = state.pomoBaseSeconds;
       updatePomoDisplay();
     });
+
+    $("per-q-target-mins").value = state.qTargetMins;
+    $("per-q-target-mins").addEventListener("change", (e) => {
+      state.qTargetMins = Math.max(0, parseFloat(e.target.value) || 0);
+      saveState();
+      render();
+    });
+
+    $("btn-reset-q-times").addEventListener("click", () => {
+      state.qTimes = {};
+      saveState();
+      render();
+      showToast("All per-question timers cleared");
+    });
+
+    $("alarm-tone-select").value = state.alarmTone;
+    $("alarm-tone-select").addEventListener("change", (e) => {
+      state.alarmTone = e.target.value;
+      saveState();
+    });
+    $("btn-test-alarm").addEventListener("click", () => {
+      playSingleAlarmTone(state.alarmTone);
+    });
+    $("btn-stop-alarm").addEventListener("click", stopAlarm);
+
+    startPerQuestionClock();
 
     // Motivation quotes
     $("motivation-pill").addEventListener("click", () => {

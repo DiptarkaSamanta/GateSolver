@@ -1317,3 +1317,42 @@ body.reading-mode .study-main {
     font-size: 0.68rem;
   }
 }
+
+/* Focus Timer & Per-Question Clock */
+.timer-adjust-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.timer-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timer-custom-row input {
+  width: 78px;
+}
+
+.timer-custom-row select {
+  flex: 1;
+}
+
+.q-timer-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.q-timer-badge.over-target {
+  border-color: var(--warn);
+  color: var(--warn);
+  background: rgba(245, 158, 11, 0.12);
+}
