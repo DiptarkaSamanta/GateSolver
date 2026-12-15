@@ -14,6 +14,8 @@
     justEvaluated: false,
     casioShift: false,
     sdAsFraction: false,
+    history: [],
+    histIdx: -1,
   };
 
   function toRad(val) {
@@ -128,7 +130,7 @@
       ? toFractionString(Number(calcState.result))
       : calcState.result;
     if (cShift) cShift.classList.toggle("on", calcState.casioShift);
-    if (cAngle) cAngle.textContent = calcState.angleMode.toUpperCase();
+    if (cAngle) cAngle.textContent = calcState.angleMode === "Deg" ? "D" : "R";
     if (cMem) cMem.classList.toggle("on", calcState.hasMemory);
     const shiftBtn = $("btn-casio-shift");
     if (shiftBtn) shiftBtn.classList.toggle("active", calcState.casioShift);
@@ -193,6 +195,8 @@
     if (!calcState.expr.trim()) return;
     try {
       const out = evaluateExpression(calcState.expr);
+      calcState.history.push(calcState.expr);
+      calcState.histIdx = calcState.history.length;
       calcState.result = String(out);
       calcState.ans = String(out);
       calcState.sdAsFraction = false;
@@ -344,6 +348,7 @@
         if (useShift && btn.dataset.casioShift) {
           const sfn = btn.dataset.casioShift;
           if (sfn === "mc") handleAction("mc");
+          else if (sfn === "npr") appendToken(" P ");
           else applyUnary(sfn);
           return;
         }
@@ -360,7 +365,20 @@
         else if (fn === "ncr") appendToken(" C ");
         else if (fn === "npr") appendToken(" P ");
         else if (fn === "mplus") handleAction("mplus");
-        else if (fn === "sd") {
+        else if (fn === "mr") handleAction("mr");
+        else if (fn === "histUp") {
+          if (calcState.history.length && calcState.histIdx > 0) {
+            calcState.histIdx--;
+            calcState.expr = calcState.history[calcState.histIdx];
+            updateDisplay();
+          }
+        } else if (fn === "histDown") {
+          if (calcState.histIdx < calcState.history.length - 1) {
+            calcState.histIdx++;
+            calcState.expr = calcState.history[calcState.histIdx];
+            updateDisplay();
+          }
+        } else if (fn === "sd") {
           calcState.sdAsFraction = !calcState.sdAsFraction;
           updateDisplay();
         } else if (fn) {
