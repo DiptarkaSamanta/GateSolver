@@ -144,10 +144,24 @@
       return `x=${Number((r * Math.cos(th)).toPrecision(8))}, y=${Number((r * Math.sin(th)).toPrecision(8))}`;
     }
 
+    // Auto-close any unclosed parentheses
+    const openParens = (raw.match(/\(/g) || []).length;
+    const closeParens = (raw.match(/\)/g) || []).length;
+    if (openParens > closeParens) {
+      raw = raw + ")".repeat(openParens - closeParens);
+    }
+
     let js = raw
       .replace(/π/g, "Math.PI")
       .replace(/\be\b/g, "Math.E")
       .replace(/\bmod\b/g, "%")
+      .replace(/(\d+(?:\.\d+)?)\s*yroot\s*(-?\d+(?:\.\d+)?|\([^)]+\))/g, "yroot($1,$2)")
+      .replace(/(\([^)]+\))\s*yroot\s*(-?\d+(?:\.\d+)?|\([^)]+\))/g, "yroot($1,$2)")
+      .replace(/(\d+(?:\.\d+)?)\s*logbase\s*(-?\d+(?:\.\d+)?|\([^)]+\))/g, "logbase($1,$2)")
+      .replace(/(\([^)]+\))\s*logbase\s*(-?\d+(?:\.\d+)?|\([^)]+\))/g, "logbase($1,$2)")
+      .replace(/(\d)(?=\()/g, "$1*")
+      .replace(/\)(?=\d|\()/g, ")*")
+      .replace(/(\d)(?=Math\.)/g, "$1*")
       .replace(/(\d+(?:\.\d+)?)!/g, "fact($1)")
       .replace(/(\d+)\s*C\s*(\d+)/g, "nCr($1,$2)")
       .replace(/(\d+)\s*P\s*(\d+)/g, "nPr($1,$2)")
