@@ -42,6 +42,7 @@
     pomoRunning: false,
     pomoInterval: null,
     qTimes: {},        // key: `${paperId}:${qno}` -> seconds
+    qTimerPaused: false,
     qTargetMins: 2,
     alarmTone: "bell",
   };
@@ -1027,7 +1028,7 @@
   function startPerQuestionClock() {
     let ticks = 0;
     setInterval(() => {
-      if (document.hidden || state.viewMode !== "single") return;
+      if (document.hidden || state.viewMode !== "single" || state.qTimerPaused) return;
       const paper = getCurrentPaper();
       if (!paper) return;
       const key = qKey(paper.id, state.currentQNo);
@@ -1309,6 +1310,14 @@
     });
     $("btn-close-clock").addEventListener("click", () => {
       $("clock-panel").classList.remove("open");
+    });
+
+    $("btn-pause-q-timer").addEventListener("click", () => {
+      state.qTimerPaused = !state.qTimerPaused;
+      const btn = $("btn-pause-q-timer");
+      btn.textContent = state.qTimerPaused ? "▶ Resume Q" : "⏸ Pause Q";
+      btn.classList.toggle("active", state.qTimerPaused);
+      showToast(state.qTimerPaused ? "Question timer paused" : "Question timer resumed");
     });
 
     $("btn-reset-q-times").addEventListener("click", () => {

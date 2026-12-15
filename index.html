@@ -252,9 +252,12 @@
     </div>
 
     <div class="ambience-section">
-      <div class="ambience-label" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Per-Question Time Log (Pre-Solution)</span>
-        <button class="mini-toggle" id="btn-reset-q-times" style="padding:2px 7px;font-size:0.7rem;">Clear Log</button>
+      <div class="ambience-label" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span>Per-Question Time Log</span>
+        <div style="display:flex;gap:4px;">
+          <button class="mini-toggle" id="btn-pause-q-timer" style="padding:2px 7px;font-size:0.7rem;">⏸ Pause Q</button>
+          <button class="mini-toggle" id="btn-reset-q-times" style="padding:2px 7px;font-size:0.7rem;">Clear Log</button>
+        </div>
       </div>
       <div class="q-time-summary" id="q-time-summary">Total: 00:00 • 0 Qs tracked</div>
       <div class="q-time-list" id="q-time-list"></div>
