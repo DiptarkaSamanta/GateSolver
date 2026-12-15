@@ -16,6 +16,7 @@
   const state = {
     papers: (window.GATE_DATA && window.GATE_DATA.papers) || [],
     paperId: "",
+    inWorkspace: false,
     viewMode: "single", // "single" | "list"
     currentQNo: 1,
     masterShowAnswers: false,
@@ -1031,10 +1032,66 @@
     });
   }
 
+  function renderHomeScreen() {
+    const grid = $("home-papers-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    const sorted = [...state.papers].sort((a, b) => b.year - a.year || a.set.localeCompare(b.set));
+    sorted.forEach((p) => {
+      let practiced = 0;
+      p.questions.forEach((q) => {
+        const att = state.attempts[qKey(p.id, q.no)];
+        if (att && att.value) practiced++;
+      });
+      const card = document.createElement("article");
+      card.className = "home-paper-card";
+      card.innerHTML = `
+        <div class="home-card-top">
+          <span class="home-year-pill">${p.year} • ${p.set}</span>
+          <span style="font-size:0.76rem;color:var(--text-muted);font-weight:600;">${practiced} / ${p.questions.length} practiced</span>
+        </div>
+        <div class="home-card-title">${p.title}</div>
+        <div class="home-card-meta">Organizing Institute: ${p.institute} • ${p.questions.length} Items</div>
+        <div class="home-card-actions">
+          <button class="home-start-btn">Start Studying →</button>
+          <div class="home-dl-links">
+            <a class="home-dl-btn" href="${encodeURI(p.pdfPath)}" download target="_blank" rel="noopener">📄 Question PDF</a>
+            <a class="home-dl-btn" href="${encodeURI(p.keyPdfPath)}" download target="_blank" rel="noopener">🔑 Answer Key PDF</a>
+          </div>
+        </div>
+      `;
+      card.querySelector(".home-start-btn").addEventListener("click", () => enterPaper(p.id));
+      grid.appendChild(card);
+    });
+  }
+
+  function enterPaper(paperId) {
+    state.paperId = paperId;
+    state.currentQNo = 1;
+    state.inWorkspace = true;
+    const p = getCurrentPaper();
+    if (p) populateTopicFilter(p);
+    $("paper-select").value = state.paperId;
+    $("home-screen").style.display = "none";
+    $("app-shell").style.display = "block";
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goHome() {
+    state.inWorkspace = false;
+    document.body.classList.remove("reading-mode");
+    $("app-shell").style.display = "none";
+    $("home-screen").style.display = "block";
+    renderHomeScreen();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function startPerQuestionClock() {
     let ticks = 0;
     setInterval(() => {
-      if (document.hidden || state.viewMode !== "single" || state.qTimerPaused) return;
+      if (!state.inWorkspace || document.hidden || state.viewMode !== "single" || state.qTimerPaused) return;
       const paper = getCurrentPaper();
       if (!paper) return;
       const key = qKey(paper.id, state.currentQNo);
@@ -1058,6 +1115,14 @@
 
     const paper = getCurrentPaper();
     if (paper) populateTopicFilter(paper);
+
+    renderHomeScreen();
+
+    $("btn-go-home").addEventListener("click", goHome);
+    $("brand-home-link").addEventListener("click", goHome);
+    $("home-btn-calc").addEventListener("click", () => $("btn-calc").click());
+    $("home-btn-ai").addEventListener("click", () => $("btn-ai-settings").click());
+    $("home-btn-theme").addEventListener("click", () => $("btn-theme").click());
 
     $("master-answer-switch").checked = state.masterShowAnswers;
 
