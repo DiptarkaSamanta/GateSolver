@@ -595,8 +595,60 @@
     updateDisplay();
   }
 
+  const UNARY_EXPR_MAP = {
+    neg: (x) => `(-(${x}))`,
+    inv: (x) => `(1/(${x}))`,
+    sq: (x) => `((${x})^2)`,
+    cb: (x) => `((${x})^3)`,
+    sqrt: (x) => `sqrt(${x})`,
+    cbrt: (x) => `cbrt(${x})`,
+    abs: (x) => `abs(${x})`,
+    fact: (x) => `(${x})!`,
+    exp10: (x) => `pow10(${x})`,
+    expE: (x) => `exp(${x})`,
+    ln: (x) => `ln(${x})`,
+    log: (x) => `log10(${x})`,
+    log2: (x) => `log2(${x})`,
+    sin: (x) => `sin(${x})`,
+    cos: (x) => `cos(${x})`,
+    tan: (x) => `tan(${x})`,
+    asin: (x) => `asin(${x})`,
+    acos: (x) => `acos(${x})`,
+    atan: (x) => `atan(${x})`,
+    sinh: (x) => `sinh(${x})`,
+    cosh: (x) => `cosh(${x})`,
+    tanh: (x) => `tanh(${x})`,
+    asinh: (x) => `asinh(${x})`,
+    acosh: (x) => `acosh(${x})`,
+    atanh: (x) => `atanh(${x})`,
+    pct: (x) => `((${x})/100)`,
+  };
+
   function applyUnary(fnName) {
     try {
+      if (calcState.mode === "gate" && UNARY_EXPR_MAP[fnName]) {
+        const expr = calcState.expr.trim();
+        let nextExpr = "";
+        if (!expr) {
+          nextExpr = UNARY_EXPR_MAP[fnName](calcState.result || "0");
+        } else {
+          // Wrap only the trailing number/parenthesized operand if mid-expression (like gatecalculator.in)
+          const m = expr.match(/^(.*?[+\-*/^(\s]|.*?yroot\s*|.*?logbase\s*|.*?mod\s*)(\d+(?:\.\d+)?|π|e|\([^()]+\))$/);
+          if (m && m[1]) {
+            nextExpr = m[1] + UNARY_EXPR_MAP[fnName](m[2]);
+          } else {
+            nextExpr = UNARY_EXPR_MAP[fnName](expr);
+          }
+        }
+        const out = evaluateExpression(nextExpr);
+        calcState.expr = nextExpr;
+        calcState.result = String(out);
+        calcState.ans = String(out);
+        calcState.justEvaluated = true;
+        updateDisplay();
+        return;
+      }
+
       const val = calcState.expr
         ? Number(evaluateExpression(calcState.expr))
         : Number(calcState.result);
@@ -747,6 +799,14 @@
       updateDisplay();
     });
     closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+
+    const helpBtn = $("btn-calc-help");
+    if (helpBtn) {
+      helpBtn.addEventListener("click", () => {
+        const box = $("gate-calc-help");
+        if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+      });
+    }
 
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {

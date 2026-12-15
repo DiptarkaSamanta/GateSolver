@@ -317,12 +317,20 @@
       </div>
       <div class="calc-header-actions">
         <span class="calc-mem-badge" id="calc-mem-badge">M</span>
+        <button class="calc-copy-btn" id="btn-calc-help" title="Calculator Help">Help</button>
         <button class="calc-copy-btn" id="btn-calc-copy" title="Copy result">Copy</button>
         <button class="calc-close-btn" id="btn-close-calc" aria-label="Close calculator">✕</button>
       </div>
     </div>
 
     <div class="calc-body" id="calc-view-gate">
+      <div id="gate-calc-help" style="display:none;background:#fffbeb;border:1px solid #f59e0b;border-radius:6px;padding:7px 9px;font-size:0.75rem;color:#78350f;line-height:1.45;">
+        <strong>GATE Calculator Tips:</strong><br>
+        • <code>ʸ√x</code>: Enter <code>27</code> → <code>ʸ√x</code> → <code>3</code> → <code>=</code> (gives <code>3</code>)<br>
+        • <code>log_y x</code>: Enter <code>8</code> → <code>log_y x</code> → <code>2</code> → <code>=</code> (gives <code>3</code>)<br>
+        • <code>Exp</code>: Enter <code>5</code> → <code>Exp</code> → <code>3</code> → <code>=</code> (gives <code>5000</code>)<br>
+        • Unary keys (<code>sin</code>, <code>√</code>, <code>ln</code>, <code>x²</code>) apply to the last entered number immediately.
+      </div>
       <input type="text" id="calc-expr" class="calc-display expr" readonly placeholder="0" />
       <input type="text" id="calc-res" class="calc-display res" readonly value="0" />
 
