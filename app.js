@@ -158,7 +158,8 @@
     if (key.includes("KEY SHEET")) return null;
 
     if (q.type === "MCQ") {
-      return userVal.trim().toUpperCase() === key;
+      const choices = key.split(/\s+OR\s+/i).map((s) => s.trim());
+      return choices.includes(userVal.trim().toUpperCase());
     }
     if (q.type === "MSQ") {
       const uSet = userVal.split(";").map((s) => s.trim().toUpperCase()).filter(Boolean).sort().join(";");
