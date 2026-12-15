@@ -155,6 +155,7 @@
     if (!userVal) return null;
     const key = (q.answer || "").trim().toUpperCase();
     if (key === "MTA") return true;
+    if (key.includes("KEY SHEET")) return null;
 
     if (q.type === "MCQ") {
       return userVal.trim().toUpperCase() === key;
@@ -612,9 +613,13 @@
 
     let feedbackHtml = "";
     if (attempt.value) {
-      feedbackHtml = attempt.correct
-        ? `<span class="check-feedback ok">✓ Your answer (${attempt.value}) is Correct!</span>`
-        : `<span class="check-feedback bad">✕ Your answer (${attempt.value}) is Incorrect</span>`;
+      if (attempt.correct === null) {
+        feedbackHtml = `<span class="check-feedback">Your answer: <strong>${attempt.value}</strong> (Compare with key sheet below)</span>`;
+      } else {
+        feedbackHtml = attempt.correct
+          ? `<span class="check-feedback ok">✓ Your answer (${attempt.value}) is Correct!</span>`
+          : `<span class="check-feedback bad">✕ Your answer (${attempt.value}) is Incorrect</span>`;
+      }
     }
 
     const promptText = buildAIPrompt(paper, q);
