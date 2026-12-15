@@ -40,11 +40,14 @@
         <span class="switch-label">Answers</span>
       </label>
 
-      <!-- Pomodoro Mini Timer -->
-      <button class="pill-btn" id="btn-pomodoro" title="Focus Timer (Click to start/pause)">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span id="pomodoro-display">25:00</span>
-      </button>
+      <!-- Pomodoro Mini Timer + Clock Settings Button -->
+      <div class="timer-pill-group">
+        <button class="pill-btn" id="btn-pomodoro" title="Focus Timer (Click to start/pause)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="pomodoro-display">25:00</span>
+        </button>
+        <button class="icon-btn" id="btn-clock-settings" title="Clock Settings, Add/Remove Time & Question Time Log" aria-label="Clock Settings">⚙️</button>
+      </div>
 
       <!-- Calculator Button -->
       <button class="pill-btn" id="btn-calc" title="Open GATE Scientific Calculator">
@@ -203,8 +206,17 @@
       <div class="yt-embed-wrap" id="yt-embed-wrap"></div>
     </div>
 
+  </section>
+
+  <!-- Dedicated Clock Settings & Question Time Log Panel -->
+  <section class="ambience-panel" id="clock-panel" aria-hidden="true">
+    <div class="ambience-header">
+      <h3>⏱ Focus Clock &amp; Time Log</h3>
+      <button class="icon-btn" id="btn-close-clock" aria-label="Close">✕</button>
+    </div>
+
     <div class="ambience-section">
-      <div class="ambience-label">Focus Timer &amp; Clock Settings</div>
+      <div class="ambience-label">Focus Timer Presets &amp; Add/Remove Time</div>
       <div class="pomo-controls">
         <button class="mini-toggle" data-pomo="25">25m Focus</button>
         <button class="mini-toggle" data-pomo="50">50m Deep</button>
@@ -223,15 +235,10 @@
         <button class="mini-toggle" id="btn-pomo-set-custom">Set Mins</button>
         <button class="mini-toggle" id="btn-pomo-toggle-panel">▶ / ⏸</button>
       </div>
+    </div>
 
-      <div class="ambience-label" style="margin-top:6px;">Per-Question Target (Seconds / Mins)</div>
-      <div class="timer-custom-row">
-        <input type="number" id="per-q-target-mins" class="ai-input" min="0" max="60" step="0.5" value="2" />
-        <span style="font-size:0.76rem;color:var(--text-muted);white-space:nowrap;">min/Q (0 = off)</span>
-        <button class="mini-toggle" id="btn-reset-q-times" title="Clear all per-question times">Clear Q Times</button>
-      </div>
-
-      <div class="ambience-label" style="margin-top:6px;">Alarm Tone</div>
+    <div class="ambience-section">
+      <div class="ambience-label">Alarm Tone</div>
       <div class="timer-custom-row">
         <select id="alarm-tone-select" class="ai-select">
           <option value="bell">🔔 Gentle Bell</option>
@@ -242,6 +249,15 @@
         <button class="mini-toggle" id="btn-test-alarm">Test</button>
         <button class="mini-toggle" id="btn-stop-alarm" style="display:none;">Stop</button>
       </div>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Per-Question Time Log (Pre-Solution)</span>
+        <button class="mini-toggle" id="btn-reset-q-times" style="padding:2px 7px;font-size:0.7rem;">Clear Log</button>
+      </div>
+      <div class="q-time-summary" id="q-time-summary">Total: 00:00 • 0 Qs tracked</div>
+      <div class="q-time-list" id="q-time-list"></div>
     </div>
   </section>
 

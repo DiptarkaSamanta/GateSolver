@@ -481,9 +481,7 @@
     card.className = "q-card";
     card.id = `q-card-${q.no}`;
 
-    // Header
-    const qElapsed = state.qTimes[key] || 0;
-    const isOverTarget = state.qTargetMins > 0 && qElapsed >= state.qTargetMins * 60;
+    // Header (per-question time is tracked silently in backend and shown in Clock Time Log)
     const header = document.createElement("div");
     header.className = "q-card-header";
     header.innerHTML = `
@@ -495,21 +493,11 @@
         <span class="badge">${q.topic}</span>
       </div>
       <div class="q-card-actions">
-        <button class="q-timer-badge ${isOverTarget ? "over-target" : ""}" data-q-timer="${key}" title="Time on this question (Click to reset)">
-          ⏱ ${formatDuration(qElapsed)}
-        </button>
         <button class="bookmark-btn ${isBookmarked ? "saved" : ""}" title="Bookmark question">
           ${isBookmarked ? "★ Saved" : "☆ Save"}
         </button>
       </div>
     `;
-    header.querySelector("[data-q-timer]").addEventListener("click", () => {
-      state.qTimes[key] = 0;
-      saveState();
-      const b = header.querySelector("[data-q-timer]");
-      b.textContent = "⏱ 00:00";
-      b.classList.remove("over-target");
-    });
     header.querySelector(".bookmark-btn").addEventListener("click", () => {
       state.bookmarks[key] = !state.bookmarks[key];
       saveState();
@@ -766,6 +754,7 @@
       singleNav.style.display = "none";
       filtered.forEach((q) => container.appendChild(createQuestionCard(paper, q)));
     }
+    renderQuestionTimeLog();
   }
 
   // --- Mobile Drawer ---
@@ -996,6 +985,45 @@
     }
   }
 
+  function renderQuestionTimeLog() {
+    const listEl = $("q-time-list");
+    const sumEl = $("q-time-summary");
+    if (!listEl || !sumEl) return;
+    const paper = getCurrentPaper();
+    if (!paper) return;
+
+    const entries = [];
+    let totalSec = 0;
+    paper.questions.forEach((q) => {
+      const sec = state.qTimes[qKey(paper.id, q.no)] || 0;
+      if (sec > 0) {
+        entries.push({ no: q.no, topic: q.topic, sec });
+        totalSec += sec;
+      }
+    });
+
+    sumEl.textContent = `Total: ${formatDuration(totalSec)} • ${entries.length} Q${entries.length === 1 ? "" : "s"} tracked`;
+    if (entries.length === 0) {
+      listEl.innerHTML = `<div style="font-size:0.76rem;color:var(--text-muted);text-align:center;padding:8px;">No questions tracked yet. Time counts automatically while viewing a question before showing its solution.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = "";
+    entries.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "q-time-row";
+      row.innerHTML = `<span><strong>Q.${item.no}</strong> · ${item.topic}</span><span class="q-time-val">${formatDuration(item.sec)}</span>`;
+      row.addEventListener("click", () => {
+        state.currentQNo = item.no;
+        state.viewMode = "single";
+        $("tab-single").classList.add("active");
+        $("tab-list").classList.remove("active");
+        render();
+      });
+      listEl.appendChild(row);
+    });
+  }
+
   function startPerQuestionClock() {
     let ticks = 0;
     setInterval(() => {
@@ -1003,21 +1031,14 @@
       const paper = getCurrentPaper();
       if (!paper) return;
       const key = qKey(paper.id, state.currentQNo);
-      const next = (state.qTimes[key] || 0) + 1;
-      state.qTimes[key] = next;
-      const badge = document.querySelector(`[data-q-timer="${key}"]`);
-      if (badge) {
-        badge.textContent = `⏱ ${formatDuration(next)}`;
-        if (state.qTargetMins > 0 && next >= state.qTargetMins * 60) {
-          if (!badge.classList.contains("over-target")) {
-            badge.classList.add("over-target");
-            playSingleAlarmTone(state.alarmTone === "mute" ? "mute" : "chime");
-            showToast(`Q.${state.currentQNo} reached target time (${state.qTargetMins}m)`);
-          }
-        }
-      }
+      // Stop counting once the solution is shown
+      const isSolVisible = state.masterShowAnswers || !!state.openSolutions[key];
+      if (isSolVisible) return;
+
+      state.qTimes[key] = (state.qTimes[key] || 0) + 1;
       ticks++;
-      if (ticks % 5 === 0) saveState();
+      if (ticks % 2 === 0) saveState();
+      renderQuestionTimeLog();
     }, 1000);
   }
 
@@ -1164,6 +1185,7 @@
     // Ambience Drawer
     $("btn-ambience").addEventListener("click", () => {
       $("ai-settings-panel").classList.remove("open");
+      $("clock-panel").classList.remove("open");
       $("ambience-panel").classList.toggle("open");
     });
     $("btn-close-ambience").addEventListener("click", () => {
@@ -1189,6 +1211,7 @@
 
     $("btn-ai-settings").addEventListener("click", () => {
       $("ambience-panel").classList.remove("open");
+      $("clock-panel").classList.remove("open");
       syncAiSettingsUI();
       $("ai-settings-panel").classList.toggle("open");
     });
@@ -1277,18 +1300,22 @@
       updatePomoDisplay();
     });
 
-    $("per-q-target-mins").value = state.qTargetMins;
-    $("per-q-target-mins").addEventListener("change", (e) => {
-      state.qTargetMins = Math.max(0, parseFloat(e.target.value) || 0);
-      saveState();
-      render();
+    // Clock Settings & Time Log Panel
+    $("btn-clock-settings").addEventListener("click", () => {
+      $("ambience-panel").classList.remove("open");
+      $("ai-settings-panel").classList.remove("open");
+      renderQuestionTimeLog();
+      $("clock-panel").classList.toggle("open");
+    });
+    $("btn-close-clock").addEventListener("click", () => {
+      $("clock-panel").classList.remove("open");
     });
 
     $("btn-reset-q-times").addEventListener("click", () => {
       state.qTimes = {};
       saveState();
-      render();
-      showToast("All per-question timers cleared");
+      renderQuestionTimeLog();
+      showToast("Per-question time log cleared");
     });
 
     $("alarm-tone-select").value = state.alarmTone;
@@ -1322,6 +1349,7 @@
         document.body.classList.remove("reading-mode");
         $("ambience-panel").classList.remove("open");
         $("ai-settings-panel").classList.remove("open");
+        $("clock-panel").classList.remove("open");
         closeMobileSidebar();
       } else if (e.key === "r" || e.key === "R") {
         document.body.classList.toggle("reading-mode");
@@ -1333,6 +1361,7 @@
     });
 
     updatePomoDisplay();
+    renderQuestionTimeLog();
     render();
   }
 

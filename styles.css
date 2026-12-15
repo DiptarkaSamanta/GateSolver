@@ -1358,10 +1358,53 @@ body.reading-mode .study-main {
   cursor: pointer;
 }
 
-.q-timer-badge.over-target {
-  border-color: var(--warn);
-  color: var(--warn);
-  background: rgba(245, 158, 11, 0.12);
+.timer-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.q-time-summary {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+
+.q-time-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px;
+  background: var(--bg);
+}
+
+.q-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.q-time-row:hover {
+  border-color: var(--accent);
+}
+
+.q-time-val {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  color: var(--accent);
 }
 
 /* Calculator Mode Tabs & Casio fx-570VN PLUS */
