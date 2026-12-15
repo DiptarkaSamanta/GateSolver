@@ -292,7 +292,10 @@
   <!-- GATE Scientific Calculator Floating Window -->
   <section class="calc-modal" id="calc-modal" aria-hidden="true">
     <div class="calc-header" id="calc-drag-header">
-      <span>Scientific Calculator (GATE)</span>
+      <div class="calc-mode-tabs">
+        <button class="calc-mode-tab active" data-calc-mode="gate">GATE Calc</button>
+        <button class="calc-mode-tab" data-calc-mode="casio">Casio fx-570VN PLUS</button>
+      </div>
       <div class="calc-header-actions">
         <span class="calc-mem-badge" id="calc-mem-badge">M</span>
         <button class="calc-copy-btn" id="btn-calc-copy" title="Copy result">Copy</button>
@@ -300,7 +303,7 @@
       </div>
     </div>
 
-    <div class="calc-body">
+    <div class="calc-body" id="calc-view-gate">
       <input type="text" id="calc-expr" class="calc-display expr" readonly placeholder="0" />
       <input type="text" id="calc-res" class="calc-display res" readonly value="0" />
 
@@ -379,6 +382,86 @@
         <button class="c-btn c-num c-span2" data-calc-action="tok" data-calc-val="0">0</button>
         <button class="c-btn c-num" data-calc-action="tok" data-calc-val=".">.</button>
         <button class="c-btn" data-calc-action="tok" data-calc-val="+">+</button>
+      </div>
+    </div>
+
+    <!-- Casio fx-570VN PLUS Authentic View -->
+    <div class="casio-body" id="calc-view-casio" style="display:none;">
+      <div class="casio-brand-row">
+        <span class="casio-logo">CASIO</span>
+        <span class="casio-model">fx-570VN PLUS</span>
+        <span class="casio-npam">NATURAL-V.P.A.M.</span>
+      </div>
+
+      <div class="casio-lcd">
+        <div class="casio-lcd-status">
+          <span id="casio-shift-ind" class="casio-ind">SHIFT</span>
+          <span id="casio-angle-ind" class="casio-ind on">DEG</span>
+          <span id="casio-mem-ind" class="casio-ind">M</span>
+        </div>
+        <input type="text" id="casio-expr" class="casio-expr" readonly placeholder="0" />
+        <input type="text" id="casio-res" class="casio-res" readonly value="0" />
+      </div>
+
+      <!-- Top Control Row -->
+      <div class="casio-ctrl-row">
+        <button class="casio-btn shift" id="btn-casio-shift">SHIFT</button>
+        <button class="casio-btn" data-casio-angle="toggle">DRG</button>
+        <button class="casio-btn" data-casio-fn="sd">S⇔D</button>
+        <button class="casio-btn" data-casio-fn="ncr">nCr</button>
+        <button class="casio-btn" data-casio-fn="npr">nPr</button>
+        <button class="casio-btn" data-casio-fn="ans">Ans</button>
+      </div>
+
+      <!-- Scientific Function Grid (6 cols) -->
+      <div class="casio-sci-grid">
+        <button class="casio-btn dark" data-casio-fn="inv" data-casio-shift="fact"><span>x⁻¹</span><small>x!</small></button>
+        <button class="casio-btn dark" data-casio-fn="sqrt" data-casio-shift="cbrt"><span>√■</span><small>³√</small></button>
+        <button class="casio-btn dark" data-casio-fn="sq" data-casio-shift="cb"><span>x²</span><small>x³</small></button>
+        <button class="casio-btn dark" data-casio-tok="^" data-casio-shift-tok="yroot("><span>x^□</span><small>ʸ√x</small></button>
+        <button class="casio-btn dark" data-casio-fn="log" data-casio-shift="exp10"><span>log</span><small>10ˣ</small></button>
+        <button class="casio-btn dark" data-casio-fn="ln" data-casio-shift="expE"><span>ln</span><small>eˣ</small></button>
+
+        <button class="casio-btn dark" data-casio-fn="neg" data-casio-shift="abs"><span>(-)</span><small>|x|</small></button>
+        <button class="casio-btn dark" data-casio-fn="log2"><span>log₂</span></button>
+        <button class="casio-btn dark" data-casio-tok="mod"><span>mod</span></button>
+        <button class="casio-btn dark" data-casio-fn="sin" data-casio-shift="asin"><span>sin</span><small>sin⁻¹</small></button>
+        <button class="casio-btn dark" data-casio-fn="cos" data-casio-shift="acos"><span>cos</span><small>cos⁻¹</small></button>
+        <button class="casio-btn dark" data-casio-fn="tan" data-casio-shift="atan"><span>tan</span><small>tan⁻¹</small></button>
+
+        <button class="casio-btn dark" data-casio-fn="sinh" data-casio-shift="asinh"><span>sinh</span><small>sinh⁻¹</small></button>
+        <button class="casio-btn dark" data-casio-fn="cosh" data-casio-shift="acosh"><span>cosh</span><small>cosh⁻¹</small></button>
+        <button class="casio-btn dark" data-casio-fn="tanh" data-casio-shift="atanh"><span>tanh</span><small>tanh⁻¹</small></button>
+        <button class="casio-btn dark" data-casio-tok="("><span>(</span></button>
+        <button class="casio-btn dark" data-casio-tok=")"><span>)</span></button>
+        <button class="casio-btn dark" data-casio-fn="mplus" data-casio-shift="mc"><span>M+</span><small>MC</small></button>
+      </div>
+
+      <!-- Classic Casio Numpad (5 cols) -->
+      <div class="casio-num-grid">
+        <button class="casio-btn num" data-casio-tok="7">7</button>
+        <button class="casio-btn num" data-casio-tok="8">8</button>
+        <button class="casio-btn num" data-casio-tok="9">9</button>
+        <button class="casio-btn del" data-casio-fn="del">DEL</button>
+        <button class="casio-btn ac" data-casio-fn="ac">AC</button>
+
+        <button class="casio-btn num" data-casio-tok="4">4</button>
+        <button class="casio-btn num" data-casio-tok="5">5</button>
+        <button class="casio-btn num" data-casio-tok="6">6</button>
+        <button class="casio-btn num" data-casio-tok="*">×</button>
+        <button class="casio-btn num" data-casio-tok="/">÷</button>
+
+        <button class="casio-btn num" data-casio-tok="1">1</button>
+        <button class="casio-btn num" data-casio-tok="2">2</button>
+        <button class="casio-btn num" data-casio-tok="3">3</button>
+        <button class="casio-btn num" data-casio-tok="+">+</button>
+        <button class="casio-btn num" data-casio-tok="-">−</button>
+
+        <button class="casio-btn num" data-casio-tok="0">0</button>
+        <button class="casio-btn num" data-casio-tok=".">.</button>
+        <button class="casio-btn num" data-casio-tok="*10^" data-casio-shift-tok="π"><span>×10ˣ</span><small>π</small></button>
+        <button class="casio-btn num" data-casio-fn="ans" data-casio-shift-tok="e"><span>Ans</span><small>e</small></button>
+        <button class="casio-btn eq" data-casio-fn="eq">=</button>
       </div>
     </div>
   </section>

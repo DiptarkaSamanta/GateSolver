@@ -4,12 +4,16 @@
   const $ = (id) => document.getElementById(id);
 
   const calcState = {
+    mode: "gate", // "gate" | "casio"
     expr: "",
     result: "0",
+    ans: "0",
     angleMode: "Deg", // "Deg" | "Rad"
     memory: 0,
     hasMemory: false,
     justEvaluated: false,
+    casioShift: false,
+    sdAsFraction: false,
   };
 
   function toRad(val) {
@@ -27,6 +31,33 @@
     return res;
   }
 
+  function nCr(n, r) {
+    if (!Number.isInteger(n) || !Number.isInteger(r) || r < 0 || n < 0 || r > n) return NaN;
+    return factorial(n) / (factorial(r) * factorial(n - r));
+  }
+
+  function nPr(n, r) {
+    if (!Number.isInteger(n) || !Number.isInteger(r) || r < 0 || n < 0 || r > n) return NaN;
+    return factorial(n) / factorial(n - r);
+  }
+
+  function toFractionString(val) {
+    if (!Number.isFinite(val)) return String(val);
+    const sign = val < 0 ? "-" : "";
+    const x = Math.abs(val);
+    let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+    let b = x;
+    for (let i = 0; i < 16; i++) {
+      const a = Math.floor(b);
+      let aux = h1; h1 = a * h1 + h2; h2 = aux;
+      aux = k1; k1 = a * k1 + k2; k2 = aux;
+      if (Math.abs(x - h1 / k1) < 1e-9 || k1 > 10000) break;
+      b = 1 / (b - a);
+    }
+    if (k1 === 1) return `${sign}${h1}`;
+    return `${sign}${h1}/${k1}`;
+  }
+
   function evaluateExpression(raw) {
     if (!raw.trim()) return 0;
 
@@ -36,11 +67,15 @@
       .replace(/\be\b/g, "Math.E")
       .replace(/\bmod\b/g, "%")
       .replace(/(\d+(?:\.\d+)?)!/g, "fact($1)")
+      .replace(/(\d+)\s*C\s*(\d+)/g, "nCr($1,$2)")
+      .replace(/(\d+)\s*P\s*(\d+)/g, "nPr($1,$2)")
       .replace(/\^/g, "**");
 
     const scope = {
       Math,
       fact: factorial,
+      nCr,
+      nPr,
       sin: (x) => Math.sin(toRad(x)),
       cos: (x) => Math.cos(toRad(x)),
       tan: (x) => Math.tan(toRad(x)),
@@ -81,6 +116,22 @@
     if (exprEl) exprEl.value = calcState.expr;
     if (resEl) resEl.value = calcState.result;
     if (memEl) memEl.style.visibility = calcState.hasMemory ? "visible" : "hidden";
+
+    // Sync Casio LCD
+    const cExpr = $("casio-expr");
+    const cRes = $("casio-res");
+    const cShift = $("casio-shift-ind");
+    const cAngle = $("casio-angle-ind");
+    const cMem = $("casio-mem-ind");
+    if (cExpr) cExpr.value = calcState.expr;
+    if (cRes) cRes.value = calcState.sdAsFraction && !Number.isNaN(Number(calcState.result))
+      ? toFractionString(Number(calcState.result))
+      : calcState.result;
+    if (cShift) cShift.classList.toggle("on", calcState.casioShift);
+    if (cAngle) cAngle.textContent = calcState.angleMode.toUpperCase();
+    if (cMem) cMem.classList.toggle("on", calcState.hasMemory);
+    const shiftBtn = $("btn-casio-shift");
+    if (shiftBtn) shiftBtn.classList.toggle("active", calcState.casioShift);
   }
 
   function appendToken(tok) {
@@ -143,6 +194,8 @@
     try {
       const out = evaluateExpression(calcState.expr);
       calcState.result = String(out);
+      calcState.ans = String(out);
+      calcState.sdAsFraction = false;
       calcState.justEvaluated = true;
     } catch (_) {
       calcState.result = "Error";
@@ -241,6 +294,78 @@
     modal.querySelectorAll("[data-calc-action]").forEach((btn) => {
       btn.addEventListener("click", () => {
         handleAction(btn.dataset.calcAction, btn.dataset.calcVal || "");
+      });
+    });
+
+    // Mode Switching (GATE vs Casio fx-570VN PLUS)
+    document.querySelectorAll("[data-calc-mode]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        calcState.mode = tab.dataset.calcMode;
+        document.querySelectorAll("[data-calc-mode]").forEach((t) => {
+          t.classList.toggle("active", t.dataset.calcMode === calcState.mode);
+        });
+        $("calc-view-gate").style.display = calcState.mode === "gate" ? "flex" : "none";
+        $("calc-view-casio").style.display = calcState.mode === "casio" ? "flex" : "none";
+        modal.style.width = calcState.mode === "casio" ? "395px" : "580px";
+        updateDisplay();
+      });
+    });
+
+    // Casio SHIFT & DRG
+    const shiftBtn = $("btn-casio-shift");
+    if (shiftBtn) {
+      shiftBtn.addEventListener("click", () => {
+        calcState.casioShift = !calcState.casioShift;
+        updateDisplay();
+      });
+    }
+
+    const drgBtn = document.querySelector("[data-casio-angle]");
+    if (drgBtn) {
+      drgBtn.addEventListener("click", () => {
+        calcState.angleMode = calcState.angleMode === "Deg" ? "Rad" : "Deg";
+        document.querySelectorAll('input[name="calc-angle"]').forEach((r) => {
+          r.checked = r.value === calcState.angleMode;
+        });
+        updateDisplay();
+      });
+    }
+
+    // Casio Function & Token Buttons
+    modal.querySelectorAll("#calc-view-casio [data-casio-tok], #calc-view-casio [data-casio-fn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const useShift = calcState.casioShift;
+        calcState.casioShift = false;
+
+        if (useShift && btn.dataset.casioShiftTok) {
+          appendToken(btn.dataset.casioShiftTok);
+          return;
+        }
+        if (useShift && btn.dataset.casioShift) {
+          const sfn = btn.dataset.casioShift;
+          if (sfn === "mc") handleAction("mc");
+          else applyUnary(sfn);
+          return;
+        }
+        if (btn.dataset.casioTok) {
+          const tok = btn.dataset.casioTok === "mod" ? " mod " : btn.dataset.casioTok;
+          appendToken(tok);
+          return;
+        }
+        const fn = btn.dataset.casioFn;
+        if (fn === "ac") handleAction("clear");
+        else if (fn === "del") handleAction("back");
+        else if (fn === "eq") solveEqual();
+        else if (fn === "ans") appendToken(calcState.ans || "0");
+        else if (fn === "ncr") appendToken(" C ");
+        else if (fn === "npr") appendToken(" P ");
+        else if (fn === "mplus") handleAction("mplus");
+        else if (fn === "sd") {
+          calcState.sdAsFraction = !calcState.sdAsFraction;
+          updateDisplay();
+        } else if (fn) {
+          applyUnary(fn);
+        }
       });
     });
 

@@ -1363,3 +1363,195 @@ body.reading-mode .study-main {
   color: var(--warn);
   background: rgba(245, 158, 11, 0.12);
 }
+
+/* Calculator Mode Tabs & Casio fx-570VN PLUS */
+.calc-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.calc-mode-tab {
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-mode-tab.active {
+  background: #ffffff;
+  color: #2c5282;
+}
+
+.casio-body {
+  background: linear-gradient(180deg, #2b303a 0%, #1e222a 100%);
+  color: #f3f4f6;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.casio-brand-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.casio-logo {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.casio-model {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #93c5fd;
+  font-style: italic;
+}
+
+.casio-npam {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+.casio-lcd {
+  background: #c8d6be;
+  border: 3px solid #11151c;
+  border-radius: 6px;
+  padding: 6px 9px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.casio-lcd-status {
+  display: flex;
+  gap: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #1f291e;
+  margin-bottom: 2px;
+}
+
+.casio-ind {
+  opacity: 0.2;
+}
+
+.casio-ind.on {
+  opacity: 1;
+}
+
+.casio-expr, .casio-res {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #111810;
+  font-family: "JetBrains Mono", monospace;
+  outline: none;
+}
+
+.casio-expr {
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.casio-res {
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.casio-ctrl-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.casio-sci-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.casio-num-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.casio-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 1px solid #4b5563;
+  border-radius: 6px;
+  background: #374151;
+  color: #f9fafb;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1.05;
+}
+
+.casio-btn small {
+  font-size: 0.58rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.casio-btn.shift {
+  background: #d97706;
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+.casio-btn.shift.active {
+  box-shadow: 0 0 0 2px #fde68a;
+}
+
+.casio-btn.dark {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.casio-btn.num {
+  background: #d1d5db;
+  border-color: #9ca3af;
+  color: #111827;
+  font-size: 0.92rem;
+  height: 38px;
+}
+
+.casio-btn.num small {
+  color: #92400e;
+}
+
+.casio-btn.del, .casio-btn.ac {
+  background: #e11d48;
+  border-color: #be123c;
+  color: #ffffff;
+  height: 38px;
+}
+
+.casio-btn.eq {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  font-size: 1.1rem;
+  height: 38px;
+}
+
+.casio-btn:active {
+  transform: translateY(1px);
+}
