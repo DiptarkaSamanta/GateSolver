@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE CS Sanctuary — Calm Study & Solution Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Study Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn mobile-only" id="btn-toggle-sidebar" aria-label="Open question palette" title="Question Palette">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-badge">GATE CS</span>
+        <span class="brand-title">Study Sanctuary</span>
+      </div>
+      <div class="paper-select-wrap">
+        <select id="paper-select" aria-label="Select GATE Paper"></select>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="motivation-pill" id="motivation-pill" title="Click for next study quote">
+        <span class="pulse-dot"></span>
+        <span id="motivation-text">Deep focus beats frantic cramming. One question at a time.</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Master Answer Visibility Switch -->
+      <label class="switch-control" title="Toggle visibility of all answers">
+        <input type="checkbox" id="master-answer-switch" />
+        <span class="switch-track"><span class="switch-thumb"></span></span>
+        <span class="switch-label">Answers</span>
+      </label>
+
+      <!-- Pomodoro Mini Timer -->
+      <button class="pill-btn" id="btn-pomodoro" title="Focus Timer (Click to start/pause)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="pomodoro-display">25:00</span>
+      </button>
+
+      <!-- AI Setup Button -->
+      <button class="pill-btn" id="btn-ai-settings" title="Configure In-Page AI (Gemini / Ollama)">
+        <span>🤖</span>
+        <span class="hide-sm">AI Setup</span>
+      </button>
+
+      <!-- Ambience & Music Drawer Toggle -->
+      <button class="pill-btn" id="btn-ambience" title="Study Music & Calm Ambience">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span class="hide-sm">Music</span>
+      </button>
+
+      <!-- Theme Cycle Button -->
+      <button class="icon-btn" id="btn-theme" title="Switch Theme (Paper / Sepia / Night)" aria-label="Switch Theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+
+      <!-- Reading Mode Toggle -->
+      <button class="pill-btn accent-btn" id="btn-reading-mode" title="Reading Mode (Distraction-Free Focus) [R]">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="hide-sm">Reading Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Exit Reading Mode Button -->
+  <button class="exit-reading-btn" id="btn-exit-reading" title="Exit Reading Mode [Esc]">
+    Exit Reading Mode
+  </button>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar: Filters & Question Palette -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="paper-meta" id="paper-meta"></div>
+        <button class="icon-btn mobile-only" id="btn-close-sidebar" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="search-box">
+        <input type="search" id="search-input" placeholder="Search questions, topics, keywords..." />
+      </div>
+
+      <div class="filter-row">
+        <select id="filter-section" aria-label="Filter by section">
+          <option value="ALL">All Sections</option>
+          <option value="GA">General Aptitude</option>
+          <option value="CS">Core CS</option>
+        </select>
+        <select id="filter-type" aria-label="Filter by type">
+          <option value="ALL">All Types</option>
+          <option value="MCQ">MCQ</option>
+          <option value="MSQ">MSQ</option>
+          <option value="NAT">NAT</option>
+        </select>
+      </div>
+
+      <div class="filter-row">
+        <select id="filter-topic" aria-label="Filter by topic">
+          <option value="ALL">All Topics</option>
+        </select>
+        <button class="mini-toggle" id="btn-filter-bookmarks" title="Show bookmarked only">★ Saved</button>
+      </div>
+
+      <!-- Progress Stats -->
+      <div class="stats-bar" id="stats-bar">
+        <span id="stat-progress">0 / 65 practiced</span>
+        <span id="stat-score">Score: 0</span>
+        <button class="reset-score-btn" id="btn-reset-score" title="Reset practiced score for this paper">↺ Reset</button>
+      </div>
+
+      <!-- Question Grid Palette -->
+      <div class="palette-grid" id="palette-grid"></div>
+
+      <!-- Original PDFs Links -->
+      <div class="pdf-links">
+        <a id="link-q-pdf" href="#" target="_blank" rel="noopener">📄 Question Paper PDF</a>
+        <a id="link-k-pdf" href="#" target="_blank" rel="noopener">🔑 Official Answer Key PDF</a>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Question Study Area -->
+    <main class="study-main" id="study-main">
+      <!-- View Mode Bar -->
+      <div class="view-controls">
+        <div class="view-tabs">
+          <button class="tab-btn active" data-view="single" id="tab-single">Single Question</button>
+          <button class="tab-btn" data-view="list" id="tab-list">All Questions List</button>
+        </div>
+        <div class="zoom-controls">
+          <button class="icon-btn" id="btn-zoom-out" title="Decrease question size">A-</button>
+          <button class="icon-btn" id="btn-zoom-in" title="Increase question size">A+</button>
+        </div>
+      </div>
+
+      <!-- Question Container -->
+      <div id="questions-container" class="questions-container"></div>
+
+      <!-- Single Question Bottom Navigation -->
+      <nav class="single-nav" id="single-nav">
+        <button class="nav-btn" id="btn-prev">← Previous</button>
+        <span class="nav-counter" id="nav-counter">Q.1 of 65</span>
+        <button class="nav-btn primary" id="btn-next">Next →</button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Ambience & Study Music Floating Panel -->
+  <section class="ambience-panel" id="ambience-panel" aria-hidden="true">
+    <div class="ambience-header">
+      <h3>🎧 Calm Ambience & Study Music</h3>
+      <button class="icon-btn" id="btn-close-ambience" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label">Reading Theme</div>
+      <div class="theme-pills">
+        <button class="theme-pill" data-theme-choice="paper">☀️ Warm Paper</button>
+        <button class="theme-pill" data-theme-choice="sepia">📖 Calm Sepia</button>
+        <button class="theme-pill" data-theme-choice="night">🌙 Midnight Focus</button>
+      </div>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label">Built-in Focus Soundscapes (Works Offline)</div>
+      <div class="sound-grid">
+        <button class="sound-btn" data-sound="rain">🌧️ Soft Rain</button>
+        <button class="sound-btn" data-sound="lofi">🎹 Warm Lo-Fi Pad</button>
+        <button class="sound-btn" data-sound="cafe">☕ Quiet Library</button>
+        <button class="sound-btn" data-sound="alpha">🧠 40Hz Focus Wave</button>
+      </div>
+      <div class="volume-row">
+        <span>Volume</span>
+        <input type="range" id="sound-volume" min="0" max="100" value="35" />
+        <button class="mini-toggle" id="btn-stop-sound">Mute</button>
+      </div>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label">YouTube Study Radio (Online)</div>
+      <div class="yt-music-links">
+        <button class="yt-preset-btn" data-yt="jfKfPfyJRdk">🎵 Lofi Girl — Beats to Study</button>
+        <button class="yt-preset-btn" data-yt="4xDzrJKXOOY">🌌 Synthwave Chill Focus</button>
+        <button class="yt-preset-btn" data-yt="4oStw0r33so">🎻 Classical Study Piano</button>
+      </div>
+      <div class="yt-embed-wrap" id="yt-embed-wrap"></div>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label">Focus Timer (Pomodoro)</div>
+      <div class="pomo-controls">
+        <button class="mini-toggle" data-pomo="25">25m Focus</button>
+        <button class="mini-toggle" data-pomo="50">50m Deep</button>
+        <button class="mini-toggle" data-pomo="5">5m Break</button>
+        <button class="mini-toggle" id="btn-pomo-reset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Setup Modal -->
+  <section class="ambience-panel" id="ai-settings-panel" aria-hidden="true">
+    <div class="ambience-header">
+      <h3>🤖 In-Page AI Solver Setup</h3>
+      <button class="icon-btn" id="btn-close-ai-settings" aria-label="Close">✕</button>
+    </div>
+
+    <div class="ambience-section">
+      <div class="ambience-label">AI Provider</div>
+      <select id="ai-provider-select" class="ai-select">
+        <option value="openai">OpenAI ChatGPT (API Key)</option>
+        <option value="gemini">Google Gemini (Free API Key)</option>
+        <option value="ollama">Local Ollama (Offline, No Key)</option>
+      </select>
+    </div>
+
+    <div class="ambience-section" id="openai-settings-group">
+      <div class="ambience-label">OpenAI / ChatGPT API Key (Stored locally in browser)</div>
+      <input type="password" id="openai-key-input" class="ai-input" placeholder="Paste sk-proj-... or sk-... key" />
+      <div class="ai-hint">
+        Uses <code>gpt-4o-mini</code> with vision so ChatGPT reads both the question image &amp; text directly here.
+      </div>
+    </div>
+
+    <div class="ambience-section" id="gemini-settings-group" style="display:none;">
+      <div class="ambience-label">Gemini API Key (Stored locally in browser)</div>
+      <input type="password" id="gemini-key-input" class="ai-input" placeholder="Paste AIza... key from aistudio.google.com" />
+      <div class="ai-hint">
+        Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> (starts with <code>AIza</code>). Gemini will read both the question image &amp; text!
+      </div>
+    </div>
+
+    <div class="ambience-section" id="ollama-settings-group" style="display:none;">
+      <div class="ambience-label">Ollama URL &amp; Model</div>
+      <input type="text" id="ollama-url-input" class="ai-input" value="http://localhost:11434" />
+      <input type="text" id="ollama-model-input" class="ai-input" value="llama3.2" placeholder="Model (e.g. llama3.2, qwen2.5)" />
+      <div class="ai-hint">
+        Run Ollama with <code>OLLAMA_ORIGINS=*</code> so the browser can connect locally.
+      </div>
+    </div>
+
+    <button class="show-sol-btn" id="btn-save-ai-settings">Save AI Settings</button>
+  </section>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script src="data/papers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
