@@ -46,6 +46,12 @@
         <span id="pomodoro-display">25:00</span>
       </button>
 
+      <!-- Calculator Button -->
+      <button class="pill-btn" id="btn-calc" title="Open GATE Scientific Calculator">
+        <span>🧮</span>
+        <span class="hide-sm">Calc</span>
+      </button>
+
       <!-- AI Setup Button -->
       <button class="pill-btn" id="btn-ai-settings" title="Configure In-Page AI (Gemini / Ollama)">
         <span>🤖</span>
@@ -252,10 +258,105 @@
     <button class="show-sol-btn" id="btn-save-ai-settings">Save AI Settings</button>
   </section>
 
+  <!-- GATE Scientific Calculator Floating Window -->
+  <section class="calc-modal" id="calc-modal" aria-hidden="true">
+    <div class="calc-header" id="calc-drag-header">
+      <span>Scientific Calculator (GATE)</span>
+      <div class="calc-header-actions">
+        <span class="calc-mem-badge" id="calc-mem-badge">M</span>
+        <button class="calc-copy-btn" id="btn-calc-copy" title="Copy result">Copy</button>
+        <button class="calc-close-btn" id="btn-close-calc" aria-label="Close calculator">✕</button>
+      </div>
+    </div>
+
+    <div class="calc-body">
+      <input type="text" id="calc-expr" class="calc-display expr" readonly placeholder="0" />
+      <input type="text" id="calc-res" class="calc-display res" readonly value="0" />
+
+      <div class="calc-top-row">
+        <button class="c-btn" data-calc-action="tok" data-calc-val=" mod ">mod</button>
+        <div class="calc-deg-rad">
+          <label><input type="radio" name="calc-angle" value="Deg" checked /> Deg</label>
+          <label><input type="radio" name="calc-angle" value="Rad" /> Rad</label>
+        </div>
+        <button class="c-btn" data-calc-action="mc">MC</button>
+        <button class="c-btn" data-calc-action="mr">MR</button>
+        <button class="c-btn" data-calc-action="ms">MS</button>
+        <button class="c-btn" data-calc-action="mplus">M+</button>
+        <button class="c-btn" data-calc-action="mminus">M-</button>
+      </div>
+
+      <div class="calc-grid">
+        <!-- Row 1 -->
+        <button class="c-btn" data-calc-action="unary" data-calc-val="sinh">sinh</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="cosh">cosh</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="tanh">tanh</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="*10^">Exp</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="(">(</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val=")">)</button>
+        <button class="c-btn c-red c-span2" data-calc-action="back">←</button>
+        <button class="c-btn c-red" data-calc-action="clear">C</button>
+        <button class="c-btn c-red" data-calc-action="unary" data-calc-val="neg">+/-</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="sqrt">√</button>
+
+        <!-- Row 2 -->
+        <button class="c-btn" data-calc-action="unary" data-calc-val="asinh">sinh⁻¹</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="acosh">cosh⁻¹</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="atanh">tanh⁻¹</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="log2">log₂x</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="ln">ln</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="log">log</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="7">7</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="8">8</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="9">9</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="/">/</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="pct">%</button>
+
+        <!-- Row 3 -->
+        <button class="c-btn" data-calc-action="tok" data-calc-val="π">π</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="e">e</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="fact">n!</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="logbase(">log_y x</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="expE">eˣ</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="exp10">10ˣ</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="4">4</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="5">5</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="6">6</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="*">*</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="inv">1/x</button>
+
+        <!-- Row 4 -->
+        <button class="c-btn" data-calc-action="unary" data-calc-val="sin">sin</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="cos">cos</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="tan">tan</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="^">xʸ</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="cb">x³</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="sq">x²</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="1">1</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="2">2</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val="3">3</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="-">-</button>
+        <button class="c-btn c-green c-eq" data-calc-action="eq">=</button>
+
+        <!-- Row 5 -->
+        <button class="c-btn" data-calc-action="unary" data-calc-val="asin">sin⁻¹</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="acos">cos⁻¹</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="atan">tan⁻¹</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="yroot(">ʸ√x</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="cbrt">³√</button>
+        <button class="c-btn" data-calc-action="unary" data-calc-val="abs">|x|</button>
+        <button class="c-btn c-num c-span2" data-calc-action="tok" data-calc-val="0">0</button>
+        <button class="c-btn c-num" data-calc-action="tok" data-calc-val=".">.</button>
+        <button class="c-btn" data-calc-action="tok" data-calc-val="+">+</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
   <script src="data/papers.js"></script>
   <script src="app.js"></script>
+  <script src="calculator.js"></script>
 </body>
 </html>

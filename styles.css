@@ -1142,3 +1142,178 @@ body.reading-mode .study-main {
     padding: 10px;
   }
 }
+
+/* GATE Scientific Calculator Modal */
+.calc-modal {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 580px;
+  max-width: calc(100vw - 16px);
+  background: #e2e4e8;
+  color: #1f2421;
+  border: 2px solid #4a89dc;
+  border-radius: 10px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  z-index: 85;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+
+.calc-modal.open {
+  display: flex;
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #4a89dc;
+  color: #ffffff;
+  padding: 8px 12px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: move;
+}
+
+.calc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calc-mem-badge {
+  background: rgba(255, 255, 255, 0.25);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  visibility: hidden;
+}
+
+.calc-copy-btn, .calc-close-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calc-copy-btn:hover, .calc-close-btn:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.calc-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calc-display {
+  width: 100%;
+  text-align: right;
+  padding: 6px 10px;
+  border: 1px solid #bfc4cc;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #111827;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.calc-display.expr {
+  font-size: 0.95rem;
+}
+
+.calc-display.res {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.calc-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.calc-deg-rad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-right: auto;
+  padding: 0 6px;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.c-btn {
+  height: 34px;
+  border: 1px solid #c5c9d1;
+  border-radius: 5px;
+  background: #f5f6f8;
+  color: #1f2421;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 2px;
+  transition: background 0.1s;
+}
+
+.c-btn:hover {
+  background: #e9ecf1;
+}
+
+.c-btn:active {
+  transform: translateY(1px);
+}
+
+.c-btn.c-num {
+  background: #ffffff;
+  font-size: 0.9rem;
+}
+
+.c-btn.c-red {
+  background: #e74c3c;
+  border-color: #c0392b;
+  color: #ffffff;
+}
+
+.c-btn.c-green {
+  background: #27ae60;
+  border-color: #1e8449;
+  color: #ffffff;
+  font-size: 1.15rem;
+}
+
+.c-btn.c-span2 {
+  grid-column: span 2;
+}
+
+.c-btn.c-eq {
+  grid-row: span 2;
+  height: 100%;
+}
+
+@media (max-width: 620px) {
+  .calc-modal {
+    bottom: 58px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  .c-btn {
+    height: 30px;
+    font-size: 0.68rem;
+  }
+}
