@@ -9,7 +9,7 @@ PAPERS = [
         "id": "2021cs",
         "year": 2021,
         "set": "CS",
-        "title": "GATE 2021 — CS (Scanned Paper)",
+        "title": "GATE 2021 — CS",
         "institute": "IIT Bombay",
         "q_pdf": "Question papers/2021cs.pdf",
         "k_pdf": "Answer Keys/2021cs_key.pdf",

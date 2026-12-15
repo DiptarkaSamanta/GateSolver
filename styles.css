@@ -157,10 +157,26 @@ button, select, input {
   font-size: 0.8rem;
   color: var(--text-muted);
   cursor: pointer;
-  max-width: 440px;
-  white-space: nowrap;
+  width: 100%;
+  max-width: 520px;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+#motivation-text {
+  display: inline-block;
+  white-space: nowrap;
+  animation: quote-marquee 16s linear infinite;
+}
+
+.motivation-pill:hover #motivation-text {
+  animation-play-state: paused;
+}
+
+@keyframes quote-marquee {
+  0%   { transform: translateX(0%); }
+  15%  { transform: translateX(0%); }
+  85%  { transform: translateX(-45%); }
+  100% { transform: translateX(0%); }
 }
 
 .pulse-dot {
