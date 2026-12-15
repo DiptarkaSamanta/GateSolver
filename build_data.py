@@ -202,8 +202,10 @@ def extract_scanned_paper(paper):
         bg = Image.new(im.mode, im.size, (255, 255, 255))
         if not ImageChops.difference(im, bg).getbbox():
             continue
-        q_idx += 1
         im = trim_whitespace(im, padding=14)
+        if im.height < 250:
+            continue
+        q_idx += 1
         img_rel = f"assets/questions/{paper['id']}/page_{q_idx}.png"
         im.save(img_rel, optimize=True)
         questions.append({
